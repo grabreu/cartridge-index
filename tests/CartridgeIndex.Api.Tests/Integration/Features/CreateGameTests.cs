@@ -14,7 +14,7 @@ public sealed class CreateGameTests(CustomWebApplicationFactory factory)
     [Fact]
     public async Task CreatingAGameReturnsItsDetailsAndLocation()
     {
-        var createGameRequest = new CreateGameRequest("Dark Souls", "Challenging action RPG.");
+        var createGameRequest = new CreateGameRequest("Dark Souls 3", "Challenging action RPG set in a decaying world.");
 
         var createGameResponse = await _client.PostAsJsonAsync(
             "/games",
@@ -23,13 +23,13 @@ public sealed class CreateGameTests(CustomWebApplicationFactory factory)
 
         createGameResponse.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        var gameDto = await createGameResponse.Content.ReadFromJsonAsync<GameDto>(TestContext.Current.CancellationToken);
-        gameDto.ShouldNotBeNull();
-        gameDto.Title.ShouldBe(createGameRequest.Title);
-        gameDto.Description.ShouldBe(createGameRequest.Description);
+        var createdGame = await createGameResponse.Content.ReadFromJsonAsync<GameDto>(TestContext.Current.CancellationToken);
+        createdGame.ShouldNotBeNull();
+        createdGame.Title.ShouldBe(createGameRequest.Title);
+        createdGame.Description.ShouldBe(createGameRequest.Description);
 
         createGameResponse.Headers.Location.ShouldNotBeNull();
-        createGameResponse.Headers.Location.ToString().ShouldBe($"/games/{gameDto.Id}");
+        createGameResponse.Headers.Location.ToString().ShouldBe($"/games/{createdGame.Id}");
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class CreateGameTests(CustomWebApplicationFactory factory)
 
         var createGameResponse = await _client.PostAsJsonAsync(
             "/games",
-            new CreateGameRequest("Dark Souls", "Challenging action RPG."),
+            new CreateGameRequest("Dark Souls 3", "Challenging action RPG set in a decaying world."),
             TestContext.Current.CancellationToken);
 
         createGameResponse.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
@@ -50,7 +50,7 @@ public sealed class CreateGameTests(CustomWebApplicationFactory factory)
     {
         var createGameResponse = await _client.PostAsJsonAsync(
             "/games",
-            new CreateGameRequest(string.Empty, "Challenging action RPG."),
+            new CreateGameRequest(string.Empty, "Challenging action RPG set in a decaying world."),
             TestContext.Current.CancellationToken);
 
         createGameResponse.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
