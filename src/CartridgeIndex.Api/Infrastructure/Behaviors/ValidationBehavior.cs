@@ -2,7 +2,7 @@ using Desfecho;
 using FluentValidation;
 using Mediator;
 
-namespace CartridgeIndex.Api;
+namespace CartridgeIndex.Api.Infrastructure.Behaviors;
 
 public sealed class ValidationBehavior<TMessage, TResponse>(IEnumerable<IValidator<TMessage>> validators)
     : IPipelineBehavior<TMessage, TResponse>

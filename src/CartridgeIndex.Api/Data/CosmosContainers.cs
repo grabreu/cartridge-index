@@ -1,12 +1,12 @@
 using Microsoft.Azure.Cosmos;
-using Microsoft.Extensions.Options;
 
 namespace CartridgeIndex.Api.Data;
 
-public sealed class CosmosContainers(CosmosClient client, IOptions<CosmosOptions> options)
+public sealed class CosmosContainers(CosmosClient client)
 {
-    private readonly CosmosOptions _options = options.Value;
+    public const string DatabaseName = "cartridge-index";
+    public const string GamesContainerName = "games";
 
-    public Container Games => client.GetContainer(_options.DatabaseName, _options.GamesContainerName);
+    public Container Games => client.GetContainer(DatabaseName, GamesContainerName);
 }
 

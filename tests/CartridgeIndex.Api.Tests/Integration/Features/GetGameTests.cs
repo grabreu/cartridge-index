@@ -1,5 +1,6 @@
 using System.Net;
 using CartridgeIndex.Api.Features;
+using CartridgeIndex.Api.Infrastructure.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Shouldly;
 
@@ -30,6 +31,18 @@ public sealed class GetGameTests(CustomWebApplicationFactory factory)
         gameDto.ShouldNotBeNull();
         gameDto.Title.ShouldBe(createGameRequest.Title);
         gameDto.Description.ShouldBe(createGameRequest.Description);
+    }
+
+    [Fact]
+    public async Task GettingAGameWithoutAnApiKeyIsRejected()
+    {
+        _client.DefaultRequestHeaders.Remove(ApiKeyAuthenticationDefaults.HeaderName);
+
+        var getGameResponse = await _client.GetAsync(
+            $"/games/{Guid.CreateVersion7()}",
+            TestContext.Current.CancellationToken);
+
+        getGameResponse.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [Fact]

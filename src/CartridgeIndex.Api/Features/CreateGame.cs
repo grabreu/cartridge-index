@@ -59,7 +59,9 @@ public static class CreateGameEndpoint
             .WithSummary("Create Game")
             .WithDescription("Creates a new game in the catalog.")
             .Produces<GameDto>(StatusCodes.Status201Created)
-            .ProducesValidationProblem();
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .RequireAuthorization();
     }
 
     private static ValueTask<IResult> HandleAsync(CreateGameRequest request, ISender sender, CancellationToken cancellationToken)
