@@ -84,4 +84,4 @@ public static class UpdateGameEndpoint
     }
 }
 
-public record UpdateGameRequest(string Title, string Description);
+public sealed record UpdateGameRequest(string Title, string Description);
