@@ -16,9 +16,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Add every new job to this job's `needs`.
+  dotnet:
+    name: .NET
+    uses: grabreu/workflows/.github/workflows/dotnet.yml@0d21e468539c95cb0e25342b7121b645f57261c0 # main
+
   gate:
     name: Gate
+    needs: [dotnet]
     if: always()
     runs-on: ubuntu-latest
     steps:
