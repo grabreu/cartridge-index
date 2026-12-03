@@ -1,7 +1,7 @@
 using System.Net;
 using Shouldly;
 
-namespace CartridgeIndex.Api.Tests.Integration;
+namespace CartridgeIndex.Api.Tests.Integration.Infrastructure;
 
 [Collection(nameof(IntegrationTests))]
 public sealed class HealthTests(CustomWebApplicationFactory factory)

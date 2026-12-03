@@ -58,6 +58,7 @@ public static class GetGameEndpoint
             .WithDescription("Retrieves a game by its unique identifier.")
             .Produces<GameDto>(StatusCodes.Status200OK)
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .RequireAuthorization();
     }

@@ -60,6 +60,7 @@ public static class CreateGameEndpoint
             .WithDescription("Creates a new game in the catalog.")
             .Produces<GameDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
             .RequireAuthorization();
     }
 

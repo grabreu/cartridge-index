@@ -34,19 +34,21 @@ builder.Services.AddAuthentication(ApiKeyAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddAuthorization();
 
-var cosmosOptions = new CosmosClientOptions
-{
-    ConnectionMode = ConnectionMode.Gateway,
-    UseSystemTextJsonSerializerWithOptions = new(JsonSerializerDefaults.Web)
-};
-
 builder.Services.AddSingleton(_ =>
 {
     var connectionString = builder.Configuration.GetConnectionString("Cosmos");
 
     return builder.Environment.IsDevelopment()
-        ? new CosmosClient(connectionString, cosmosOptions)
-        : new CosmosClient(connectionString, new DefaultAzureCredential(), cosmosOptions);
+        ? new CosmosClient(connectionString, new CosmosClientOptions
+        {
+            ConnectionMode = ConnectionMode.Gateway,
+            UseSystemTextJsonSerializerWithOptions = new(JsonSerializerDefaults.Web)
+        })
+        : new CosmosClient(connectionString, new DefaultAzureCredential(), new CosmosClientOptions
+        {
+            ConnectionMode = ConnectionMode.Direct,
+            UseSystemTextJsonSerializerWithOptions = new(JsonSerializerDefaults.Web)
+        });
 });
 
 builder.Services.AddSingleton<CosmosContainers>();

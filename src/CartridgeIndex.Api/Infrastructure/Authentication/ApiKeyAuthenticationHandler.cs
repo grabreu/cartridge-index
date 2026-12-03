@@ -36,14 +36,9 @@ public sealed class ApiKeyAuthenticationHandler(
 
     private static bool IsValidApiKey(string providedKey, string expectedKey)
     {
-        if (string.IsNullOrEmpty(providedKey) || string.IsNullOrEmpty(expectedKey))
-        {
-            return false;
-        }
-
         var providedBytes = Encoding.UTF8.GetBytes(providedKey);
         var expectedBytes = Encoding.UTF8.GetBytes(expectedKey);
 
-        return providedBytes.Length == expectedBytes.Length && CryptographicOperations.FixedTimeEquals(providedBytes, expectedBytes);
+        return CryptographicOperations.FixedTimeEquals(providedBytes, expectedBytes);
     }
 }
