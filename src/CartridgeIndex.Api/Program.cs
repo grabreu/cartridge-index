@@ -99,6 +99,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 
 app.MapCreateGameEndpoint();
 app.MapGetGameEndpoint();
+app.MapDeleteGameEndpoint();
 
 app.MapOpenApi();
 app.MapScalarApiReference();
