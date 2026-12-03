@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CartridgeIndex.Api;
 
-internal sealed partial class GlobalExceptionHandler(
+public sealed partial class GlobalExceptionHandler(
     ILogger<GlobalExceptionHandler> logger,
     IProblemDetailsService problemDetailsService)
     : IExceptionHandler
@@ -39,4 +39,3 @@ internal sealed partial class GlobalExceptionHandler(
     [LoggerMessage(Level = LogLevel.Error, Message = "An unhandled exception occurred")]
     private static partial void LogUnhandledException(ILogger logger, Exception exception);
 }
-
