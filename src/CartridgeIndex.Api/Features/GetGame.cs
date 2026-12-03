@@ -58,7 +58,8 @@ public static class GetGameEndpoint
             .WithDescription("Retrieves a game by its unique identifier.")
             .Produces<GameDto>(StatusCodes.Status200OK)
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequireAuthorization();
     }
 
     private static ValueTask<IResult> HandleAsync(Guid gameId, ISender sender, CancellationToken cancellationToken)

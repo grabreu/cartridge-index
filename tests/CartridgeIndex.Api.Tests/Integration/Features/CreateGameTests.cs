@@ -1,5 +1,6 @@
 using System.Net;
 using CartridgeIndex.Api.Features;
+using CartridgeIndex.Api.Infrastructure.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Shouldly;
 
@@ -32,13 +33,24 @@ public sealed class CreateGameTests(CustomWebApplicationFactory factory)
     }
 
     [Fact]
-    public async Task CreatingAGameWithInvalidDataIsRejected()
+    public async Task CreatingAGameWithoutAnApiKeyIsRejected()
     {
-        var createGameRequest = new CreateGameRequest(string.Empty, "Challenging action RPG.");
+        _client.DefaultRequestHeaders.Remove(ApiKeyAuthenticationDefaults.HeaderName);
 
         var createGameResponse = await _client.PostAsJsonAsync(
             "/games",
-            createGameRequest,
+            new CreateGameRequest("Dark Souls", "Challenging action RPG."),
+            TestContext.Current.CancellationToken);
+
+        createGameResponse.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task CreatingAGameWithInvalidDataIsRejected()
+    {
+        var createGameResponse = await _client.PostAsJsonAsync(
+            "/games",
+            new CreateGameRequest(string.Empty, "Challenging action RPG."),
             TestContext.Current.CancellationToken);
 
         createGameResponse.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
