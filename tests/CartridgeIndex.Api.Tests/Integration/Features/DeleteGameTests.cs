@@ -16,7 +16,7 @@ public sealed class DeleteGameTests(CustomWebApplicationFactory factory)
     {
         var createGameResponse = await _client.PostAsJsonAsync(
             "/games",
-            new CreateGameRequest("Dark Souls", "Challenging action RPG."),
+            new CreateGameRequest("Dark Souls 3", "Challenging action RPG set in a decaying world."),
             TestContext.Current.CancellationToken);
 
         createGameResponse.StatusCode.ShouldBe(HttpStatusCode.Created);

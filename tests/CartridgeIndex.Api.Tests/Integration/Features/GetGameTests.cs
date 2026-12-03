@@ -14,7 +14,7 @@ public sealed class GetGameTests(CustomWebApplicationFactory factory)
     [Fact]
     public async Task GettingAGameReturnsItsDetails()
     {
-        var createGameRequest = new CreateGameRequest("Dark Souls", "Challenging action RPG.");
+        var createGameRequest = new CreateGameRequest("Dark Souls 3", "Challenging action RPG set in a decaying world.");
 
         var createGameResponse = await _client.PostAsJsonAsync(
             "/games",
@@ -24,13 +24,13 @@ public sealed class GetGameTests(CustomWebApplicationFactory factory)
         createGameResponse.StatusCode.ShouldBe(HttpStatusCode.Created);
         createGameResponse.Headers.Location.ShouldNotBeNull();
 
-        var gameDto = await _client.GetFromJsonAsync<GameDto>(
+        var storedGame = await _client.GetFromJsonAsync<GameDto>(
             createGameResponse.Headers.Location,
             TestContext.Current.CancellationToken);
 
-        gameDto.ShouldNotBeNull();
-        gameDto.Title.ShouldBe(createGameRequest.Title);
-        gameDto.Description.ShouldBe(createGameRequest.Description);
+        storedGame.ShouldNotBeNull();
+        storedGame.Title.ShouldBe(createGameRequest.Title);
+        storedGame.Description.ShouldBe(createGameRequest.Description);
     }
 
     [Fact]
