@@ -5,6 +5,7 @@ using CartridgeIndex.Api;
 using CartridgeIndex.Api.Data;
 using CartridgeIndex.Api.Features;
 using FluentValidation;
+using HealthChecks.CosmosDb;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.Options;
@@ -24,7 +25,18 @@ builder.Host.UseSerilog((context, services, configuration) =>
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddAzureCosmosDB(
+        optionsFactory: sp =>
+        {
+            var options = sp.GetRequiredService<IOptions<CosmosOptions>>().Value;
+            return new AzureCosmosDbHealthCheckOptions
+            {
+                DatabaseId = options.DatabaseName,
+                ContainerIds = [options.GamesContainerName]
+            };
+        },
+        tags: ["ready"]);
 
 builder.Services.AddOpenApi(options =>
 {
@@ -72,7 +84,6 @@ builder.Services.AddSingleton(sp =>
         ? new CosmosClient(options.ConnectionString, clientOptions)
         : new CosmosClient(options.Endpoint, new DefaultAzureCredential(), clientOptions);
 });
-
 builder.Services.AddSingleton<CosmosContainers>();
 
 builder.Services.AddMediator(options =>
@@ -83,7 +94,6 @@ builder.Services.AddMediator(options =>
         typeof(ValidationBehavior<,>)
     ];
 });
-
 builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
 var app = builder.Build();
