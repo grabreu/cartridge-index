@@ -25,3 +25,17 @@ jobs:
     uses: grabreu/workflows/.github/workflows/docker.yml@2b593b78660e7fe0a5cd0c0e277cc0c2332d5dcb # main
     with:
       push: true
+
+  deploy:
+    name: Deploy
+    needs: publish
+    permissions:
+      id-token: write
+    uses: grabreu/workflows/.github/workflows/container-app.yml@bcea65c6e61da6688dc2083b561357240b128e2e # main
+    with:
+      name: ca-cartridgeindex-prod-brs
+      resource-group: rg-grabreu-prod-brs
+    secrets:
+      client-id: ${{ secrets.AZURE_CLIENT_ID }}
+      tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+      subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
