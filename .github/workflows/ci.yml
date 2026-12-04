@@ -16,19 +16,57 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      infra: ${{ steps.filter.outputs.infra }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Detect changes
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          predicate-quantifier: some-with-excludes
+          filters: |
+            api:
+              - "**"
+              - "!infra/**"
+              - "!docs/**"
+              - "!**/*.md"
+            infra:
+              - "infra/**"
+              - ".github/workflows/**"
+
   dotnet:
     name: .NET
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
     uses: grabreu/workflows/.github/workflows/dotnet.yml@0d21e468539c95cb0e25342b7121b645f57261c0 # main
+
+  docker:
+    name: Docker
+    needs: changes
+    if: needs.changes.outputs.api == 'true' && github.event_name == 'pull_request'
+    uses: grabreu/workflows/.github/workflows/docker.yml@2b593b78660e7fe0a5cd0c0e277cc0c2332d5dcb # main
 
   terraform:
     name: Terraform
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
     uses: grabreu/workflows/.github/workflows/terraform.yml@10144b81b4a058c5e8da53a5c18493ed892e2848 # main
     with:
       working-directory: infra
 
   gate:
     name: Gate
-    needs: [dotnet, terraform]
+    needs: [changes, dotnet, docker, terraform]
     if: always()
     runs-on: ubuntu-latest
     steps:
