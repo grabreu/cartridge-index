@@ -26,7 +26,7 @@ resource "azapi_resource" "games_container" {
 
         indexingPolicy = {
           includedPaths = [{ path = "/*" }]
-          excludedPaths = [{ path = "/embedding/*" }]
+          excludedPaths = [{ path = "/embedding/*" }, { path = "/\"_etag\"/?" }]
           vectorIndexes = [{ path = "/embedding", type = "quantizedFlat" }]
         }
       }
