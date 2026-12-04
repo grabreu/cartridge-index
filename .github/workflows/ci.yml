@@ -20,9 +20,15 @@ jobs:
     name: .NET
     uses: grabreu/workflows/.github/workflows/dotnet.yml@0d21e468539c95cb0e25342b7121b645f57261c0 # main
 
+  terraform:
+    name: Terraform
+    uses: grabreu/workflows/.github/workflows/terraform.yml@10144b81b4a058c5e8da53a5c18493ed892e2848 # main
+    with:
+      working-directory: infra
+
   gate:
     name: Gate
-    needs: [dotnet]
+    needs: [dotnet, terraform]
     if: always()
     runs-on: ubuntu-latest
     steps:
