@@ -1,0 +1,27 @@
+name: CD
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "infra/**"
+      - "docs/**"
+      - "**/*.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish
+    permissions:
+      contents: read
+      packages: write
+    uses: grabreu/workflows/.github/workflows/docker.yml@2b593b78660e7fe0a5cd0c0e277cc0c2332d5dcb # main
+    with:
+      push: true
